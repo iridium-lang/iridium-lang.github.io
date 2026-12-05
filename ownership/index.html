@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ownership - Iridium</title>
+<meta name="description" content="How Iridium infers moves, copies and in-place changes, and how to read a move error.">
+<link rel="canonical" href="https://iridium-lang.github.io/ownership/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Iridium">
+<meta property="og:title" content="Ownership - Iridium">
+<meta property="og:description" content="How Iridium infers moves, copies and in-place changes, and how to read a move error.">
+<meta property="og:url" content="https://iridium-lang.github.io/ownership/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/code.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<script src="/js/theme-init.js"></script>
+<script src="/js/theme.js" defer></script>
+<script src="/js/nav.js" defer></script>
+<script src="/js/code.js" defer></script>
+<script src="/js/toc.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/favicon.svg" alt="" width="24" height="24">Iridium</a>
+    <nav class="dnav" aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/language/">Language</a></li><li><a href="/examples/">Examples</a></li><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><button class="theme-toggle" type="button">Dark theme</button></li></ul></nav>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="panel">Menu</button>
+  </div>
+  <nav class="panel" id="panel" aria-label="Site"><div class="wrap"><h2>Site</h2><ul><li><a href="/">Home</a></li></ul><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/" aria-current="page">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source on GitHub</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li></ul><div class="foot"><button class="theme-toggle" type="button">Dark theme</button></div></div></nav>
+</header>
+<div class="wrap docs">
+<aside class="side"><nav aria-label="Documentation"><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/" aria-current="page">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></nav></aside>
+<main id="main" class="doc">
+<h1 class="pg">Ownership</h1>
+<p class="lede">The one idea that is new if you come from Lua.</p>
+<details class="otp"><summary>On this page</summary><ul><li><a href="#idea">The idea</a></li><li><a href="#move">Moves</a></li><li><a href="#copy">Copying</a></li><li><a href="#inplace">Changing in place</a></li><li><a href="#fixes">Fixing a move error</a></li><li><a href="#model">A mental model</a></li></ul></details>
+<section id="idea">
+<h2>The idea</h2>
+<p>Iridium keeps programs memory-safe by tracking who owns each value. Rust makes you write that down with <code>&amp;</code> and lifetimes. Iridium works it out for you. For every use of a value the compiler decides one of three things:</p><div class="tbl"><table class="stack"><thead><tr><th>Mode</th><th>Meaning</th><th>What you see</th></tr></thead><tbody><tr><td>Borrowed</td><td>Read, nothing changes hands</td><td>You can keep using the value</td></tr><tr><td>Changed in place</td><td>The callee modifies it</td><td>You can keep using the value, and it has changed</td></tr><tr><td>Moved</td><td>Ownership transfers</td><td>The old name can no longer be used</td></tr></tbody></table></div>
+<p>You never write the mode. If you use a value in a way that conflicts with it, you get a diagnostic.</p></section>
+<section id="move">
+<h2>Moves</h2>
+<p>Assigning a table to a new name moves it. The old name is finished.</p><figure class="code" data-copy="true"><figcaption><span>Iridium</span></figcaption><pre tabindex="0"><code><span class="k">local</span> a = { <span class="n">1</span>, <span class="n">2</span> }
+<span class="k">local</span> b = a
+print(a[<span class="n">1</span>])</code></pre></figure>
+<p>This is the error you will see most often while learning:</p><figure class="code diag" data-copy="false"><figcaption><span>Compiler output</span></figcaption><pre tabindex="0"><code><span class="e">error[IR0382]: `a` was moved and can no longer be used</span>
+<span class="d">  --&gt; use-after-move.ir:3:7</span>
+   |
+ 2 | local b = a
+   |           - moved here (tables are not copied automatically)
+ 3 | print(a[1])
+   |       ^ `a` is used here after the move
+   |
+<span class="h">   = help: if you need both, copy it: `local b = copy(a)`</span></code></pre></figure>
+</section>
+<section id="copy">
+<h2>Copying</h2>
+<p>When you really need two independent tables, ask for a copy. It is explicit and deep, so changing one never affects the other.</p><figure class="code" data-copy="true"><figcaption><span>Iridium</span></figcaption><pre tabindex="0"><code><span class="k">local</span> a = { <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span> }
+<span class="k">local</span> b = copy(a)                       <span class="c">-- explicit deep copy</span>
+b[<span class="n">1</span>] = <span class="n">99</span>
+print(a[<span class="n">1</span>], b[<span class="n">1</span>])                       <span class="c">-- 1 99</span></code></pre></figure>
+</section>
+<section id="inplace">
+<h2>Changing in place</h2>
+<p>Passing a table to a function does not always move it. If the function only changes it, the compiler infers that, and the caller keeps the value.</p><figure class="code" data-copy="true"><figcaption><span>Iridium</span></figcaption><pre tabindex="0"><code><span class="k">function</span> make_account(owner)
+    <span class="k">return</span> { owner = owner, balance = <span class="n">0</span> }
+<span class="k">end</span>
+
+<span class="k">function</span> deposit(acct, amount)
+    acct.balance = acct.balance + amount
+<span class="k">end</span>
+
+<span class="k">local</span> a = make_account(<span class="s">"Ada"</span>)
+deposit(a, <span class="n">50</span>)
+print(a.balance)                        <span class="c">-- 50</span></code></pre></figure>
+<p>Here <code>deposit</code> changes <code>acct</code> in place, so <code>a</code> is still usable on the last line.</p></section>
+<section id="fixes">
+<h2>Fixing a move error</h2>
+<ol class="steps">
+<li><b>Copy it.</b>
+<p>If both names need the data, use <code>copy</code>, as the help line suggests.</p><figure class="code" data-copy="true"><figcaption><span>fix-1.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> b = copy(a)</code></pre></figure>
+</li>
+<li><b>Use only the new name.</b>
+<p>If you were done with the old one, switch every later use to the new one.</p><figure class="code" data-copy="true"><figcaption><span>fix-2.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> b = a
+print(b[<span class="n">1</span>])</code></pre></figure>
+</li>
+<li><b>Reorder.</b>
+<p>Move the read before the move so the value is still yours when you use it.</p><figure class="code" data-copy="true"><figcaption><span>fix-3.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> a = { <span class="n">1</span>, <span class="n">2</span> }
+print(a[<span class="n">1</span>])
+<span class="k">local</span> b = a</code></pre></figure>
+</li>
+</ol>
+</section>
+<section id="model">
+<h2>A mental model</h2>
+<ul><li>A table has exactly one owner at a time.</li><li>Giving it away (assignment) ends your access.</li><li>Lending it for a call, even one that modifies it, does not.</li><li>If you want two, say <code>copy</code>.</li></ul><aside class="note "><b>Tip</b><p>When the compiler's choice surprises you, run <code>ir check</code> on a tiny file. The <code>moved here</code> label always points at the line that took ownership.</p></aside>
+
+</section>
+<nav class="pager" aria-label="Pages"><a class="prev" href="/language/"><small>Previous</small>Language</a><a class="next" href="/diagnostics/"><small>Next</small>Diagnostics</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><div><h2>On this page</h2><ul><li><a href="#idea">The idea</a></li><li><a href="#move">Moves</a></li><li><a href="#copy">Copying</a></li><li><a href="#inplace">Changing in place</a></li><li><a href="#fixes">Fixing a move error</a></li><li><a href="#model">A mental model</a></li></ul></div></aside>
+</div>
+<footer class="site">
+  <div class="wrap">
+    <div class="fcols"><div><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul></div><div><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul></div><div><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li><li><a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">Specification</a></li><li><a href="https://github.com/corecommit/iridium/issues">Report an issue</a></li></ul></div></div>
+    <p>Iridium is MIT licensed.</p>
+  </div>
+</footer>
+</body>
+</html>

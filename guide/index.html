@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guide - Iridium</title>
+<meta name="description" content="Write, check, run and compile your first Iridium program, step by step.">
+<link rel="canonical" href="https://iridium-lang.github.io/guide/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Iridium">
+<meta property="og:title" content="Guide - Iridium">
+<meta property="og:description" content="Write, check, run and compile your first Iridium program, step by step.">
+<meta property="og:url" content="https://iridium-lang.github.io/guide/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/code.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<script src="/js/theme-init.js"></script>
+<script src="/js/theme.js" defer></script>
+<script src="/js/nav.js" defer></script>
+<script src="/js/code.js" defer></script>
+<script src="/js/toc.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/favicon.svg" alt="" width="24" height="24">Iridium</a>
+    <nav class="dnav" aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/install/">Install</a></li><li><a href="/guide/" aria-current="page">Guide</a></li><li><a href="/language/">Language</a></li><li><a href="/examples/">Examples</a></li><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><button class="theme-toggle" type="button">Dark theme</button></li></ul></nav>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="panel">Menu</button>
+  </div>
+  <nav class="panel" id="panel" aria-label="Site"><div class="wrap"><h2>Site</h2><ul><li><a href="/">Home</a></li></ul><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/" aria-current="page">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source on GitHub</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li></ul><div class="foot"><button class="theme-toggle" type="button">Dark theme</button></div></div></nav>
+</header>
+<div class="wrap docs">
+<aside class="side"><nav aria-label="Documentation"><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/" aria-current="page">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></nav></aside>
+<main id="main" class="doc">
+<h1 class="pg">Guide</h1>
+<p class="lede">From an empty file to a native executable.</p>
+<details class="otp"><summary>On this page</summary><ul><li><a href="#before">Before you start</a></li><li><a href="#first">Your first program</a></li><li><a href="#error">See your first compiler error</a></li><li><a href="#commands">Commands</a></li><li><a href="#editor">Set up your editor</a></li><li><a href="#stuck">If something goes wrong</a></li><li><a href="#next">Where next</a></li></ul></details>
+<section id="before">
+<h2>Before you start</h2>
+<p>You need the <code>ir</code> command (see <a href="/install/">Install</a>), a terminal, and any text editor. Check the install first:</p><figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir --version</code></pre></figure>
+</section>
+<section id="first">
+<h2>Your first program</h2>
+<ol class="steps">
+<li><b>Write it.</b>
+<p>Create a file called <code>hello.ir</code>. Iridium source files end in <code>.ir</code>.</p><figure class="code" data-copy="true"><figcaption><span>hello.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> name = <span class="s">"world"</span>
+print(<span class="s">"hello, "</span> .. name)</code></pre></figure>
+</li>
+<li><b>Run it.</b>
+<p>The program is type-checked first, then executed.</p><figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir run hello.ir</code></pre></figure>
+<p>Expected output:</p><figure class="code out" data-copy="false"><figcaption><span>Output</span></figcaption><pre tabindex="0"><code>hello, world</code></pre></figure>
+</li>
+<li><b>Check without running.</b>
+<p>Use this while you edit. It reports problems and stops.</p><figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir check hello.ir</code></pre></figure>
+</li>
+<li><b>Format it.</b>
+<p>Rewrites the file in place using the standard style.</p><figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir fmt hello.ir</code></pre></figure>
+</li>
+<li><b>Compile it.</b>
+<p>Writes a native executable to the current directory. This is the step that needs a C linker.</p><figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir build hello.ir -o hello
+./hello</code></pre></figure>
+<figure class="code out" data-copy="false"><figcaption><span>Output</span></figcaption><pre tabindex="0"><code>hello, world</code></pre></figure>
+</li>
+<li><b>Explore in the REPL.</b>
+<p>Type a line, get a result. Handy for trying out the standard library.</p><figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir repl</code></pre></figure>
+</li>
+</ol>
+</section>
+<section id="error">
+<h2>See your first compiler error</h2>
+<p>Errors are part of the workflow, so meet one early. Save this as <code>use-after-move.ir</code>:</p><figure class="code" data-copy="true"><figcaption><span>use-after-move.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> a = { <span class="n">1</span>, <span class="n">2</span> }
+<span class="k">local</span> b = a
+print(a[<span class="n">1</span>])</code></pre></figure>
+<figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir check use-after-move.ir</code></pre></figure>
+<p>The compiler refuses the program and explains why:</p><figure class="code diag" data-copy="false"><figcaption><span>Compiler output</span></figcaption><pre tabindex="0"><code><span class="e">error[IR0382]: `a` was moved and can no longer be used</span>
+<span class="d">  --&gt; use-after-move.ir:3:7</span>
+   |
+ 2 | local b = a
+   |           - moved here (tables are not copied automatically)
+ 3 | print(a[1])
+   |       ^ `a` is used here after the move
+   |
+<span class="h">   = help: if you need both, copy it: `local b = copy(a)`</span></code></pre></figure>
+<p>Follow the <code>help</code> line: replace <code>local b = a</code> with <code>local b = copy(a)</code> and the program passes. The <a href="/diagnostics/">Diagnostics</a> page explains every part of that output.</p><p>Want the long version of any error? Ask for it by code:</p><figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir explain IR0382</code></pre></figure>
+</section>
+<section id="commands">
+<h2>Commands</h2>
+<div class="tbl"><table class="stack"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>ir run FILE.ir</code></td><td>Type-check, then run in the checked interpreter</td></tr><tr><td><code>ir build FILE.ir -o OUT</code></td><td>Compile to a native executable</td></tr><tr><td><code>ir check FILE.ir</code></td><td>Type-check only</td></tr><tr><td><code>ir fmt FILE.ir</code></td><td>Format in place</td></tr><tr><td><code>ir repl</code></td><td>Interactive REPL</td></tr><tr><td><code>ir explain CODE</code></td><td>Long explanation of a diagnostic code</td></tr></tbody></table></div>
+</section>
+<section id="editor">
+<h2>Set up your editor</h2>
+<p>VS Code and Zed extensions live in the repository under <code>editors/</code> and ship with the Arch package. Both give syntax highlighting and snippets. The VS Code extension adds completion and hover docs. Details on the <a href="/editors/">Editors</a> page.</p></section>
+<section id="stuck">
+<h2>If something goes wrong</h2>
+<div class="tbl"><table class="stack"><thead><tr><th>Symptom</th><th>What to try</th></tr></thead><tbody><tr><td><code>ir: command not found</code></td><td>Open a new terminal, or put the directory containing <code>ir</code> on your <code>PATH</code>.</td></tr><tr><td><code>ir build</code> fails to link</td><td>Install <code>gcc</code>. <code>ir run</code> works without it.</td></tr><tr><td>A diagnostic you do not understand</td><td>Run <code>ir explain CODE</code> with the code shown in brackets.</td></tr></tbody></table></div>
+</section>
+<section id="next">
+<h2>Where next</h2>
+<ul class="cards"><li><a class="card" href="/tutorial/"><b>Tutorial</b><span>Ten short chapters from values to modules.</span></a></li><li><a class="card" href="/language/"><b>Language</b><span>Every feature in one place.</span></a></li><li><a class="card" href="/ownership/"><b>Ownership</b><span>The one idea that is new to Lua programmers.</span></a></li><li><a class="card" href="/examples/"><b>Examples</b><span>Full programs to copy and change.</span></a></li></ul>
+
+</section>
+<nav class="pager" aria-label="Pages"><a class="prev" href="/install/"><small>Previous</small>Install</a><a class="next" href="/tutorial/"><small>Next</small>Tutorial</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><div><h2>On this page</h2><ul><li><a href="#before">Before you start</a></li><li><a href="#first">Your first program</a></li><li><a href="#error">See your first compiler error</a></li><li><a href="#commands">Commands</a></li><li><a href="#editor">Set up your editor</a></li><li><a href="#stuck">If something goes wrong</a></li><li><a href="#next">Where next</a></li></ul></div></aside>
+</div>
+<footer class="site">
+  <div class="wrap">
+    <div class="fcols"><div><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul></div><div><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul></div><div><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li><li><a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">Specification</a></li><li><a href="https://github.com/corecommit/iridium/issues">Report an issue</a></li></ul></div></div>
+    <p>Iridium is MIT licensed.</p>
+  </div>
+</footer>
+</body>
+</html>

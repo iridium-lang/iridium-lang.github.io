@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FAQ - Iridium</title>
+<meta name="description" content="Short answers about Iridium: Lua compatibility, ownership, platforms and licensing.">
+<link rel="canonical" href="https://iridium-lang.github.io/faq/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Iridium">
+<meta property="og:title" content="FAQ - Iridium">
+<meta property="og:description" content="Short answers about Iridium: Lua compatibility, ownership, platforms and licensing.">
+<meta property="og:url" content="https://iridium-lang.github.io/faq/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/code.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<script src="/js/theme-init.js"></script>
+<script src="/js/theme.js" defer></script>
+<script src="/js/nav.js" defer></script>
+<script src="/js/code.js" defer></script>
+<script src="/js/toc.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/favicon.svg" alt="" width="24" height="24">Iridium</a>
+    <nav class="dnav" aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/language/">Language</a></li><li><a href="/examples/">Examples</a></li><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><button class="theme-toggle" type="button">Dark theme</button></li></ul></nav>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="panel">Menu</button>
+  </div>
+  <nav class="panel" id="panel" aria-label="Site"><div class="wrap"><h2>Site</h2><ul><li><a href="/">Home</a></li></ul><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/" aria-current="page">FAQ</a></li></ul><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source on GitHub</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li></ul><div class="foot"><button class="theme-toggle" type="button">Dark theme</button></div></div></nav>
+</header>
+<div class="wrap docs">
+<aside class="side"><nav aria-label="Documentation"><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/" aria-current="page">FAQ</a></li></ul></nav></aside>
+<main id="main" class="doc">
+<h1 class="pg">FAQ</h1>
+<p class="lede">Short answers.</p>
+<details class="otp"><summary>On this page</summary><ul><li><a href="#basics">The basics</a></li><li><a href="#using">Using it</a></li><li><a href="#project">The project</a></li></ul></details>
+<section id="basics">
+<h2>The basics</h2>
+<div class="faq"><details><summary>What is Iridium?</summary><div><p>A statically checked, memory-safe language with Lua's syntax and Rust-style guarantees. Ownership, borrowing, checked <code>nil</code> and exhaustiveness are all inferred.</p></div></details><details><summary>Do I write lifetimes or <code>&amp;</code>?</summary><div><p>No. There are no lifetimes, no <code>&amp;</code> and no annotations. The compiler infers how each value is used.</p></div></details><details><summary>Is it compatible with Lua?</summary><div><p>It reads like Lua, but it is not a drop-in Lua runtime. Iridium adds static checks, so some programs that Lua would accept are rejected, for example using a table after it was moved. It also adds <code>continue</code>, <code>+=</code> and <code>copy</code>.</p></div></details><details><summary>Why are arrays 1-based?</summary><div><p>Like Lua. The first element of <code>a</code> is <code>a[1]</code>.</p></div></details></div></section>
+<section id="using">
+<h2>Using it</h2>
+<div class="faq"><details><summary>Why does indexing make me handle a missing value?</summary><div><p>Indexing can miss, so the compiler gives you a maybe-value. Use <code>or</code> for a default or <code>if x ~= nil</code>. This replaces runtime nil crashes with compile-time messages.</p></div></details><details><summary>How do I get two copies of a table?</summary><div><p>Use <code>copy(t)</code>. Plain assignment moves the table.</p></div></details><details><summary>What do I do about <code>IR0382</code>?</summary><div><p>A value was used after it moved. Follow the <code>help</code> line, usually <code>copy</code>. See <a href="/ownership/#fixes">Fixing a move error</a>.</p></div></details><details><summary>Why does <code>ir build</code> fail to link?</summary><div><p>It needs a C linker. Install <code>gcc</code>. The other commands do not need one.</p></div></details></div></section>
+<section id="project">
+<h2>The project</h2>
+<div class="faq"><details><summary>Which platforms are supported?</summary><div><p>Arch Linux has a pacman repository. Windows and other Linux builds are on the <a href="https://github.com/corecommit/iridium/releases">releases page</a>, and you can build from source.</p></div></details><details><summary>What is the license?</summary><div><p>MIT.</p></div></details><details><summary>Where do I report a bug or read the spec?</summary><div><p>Use the <a href="https://github.com/corecommit/iridium/issues">issue tracker</a>. The <a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">specification</a> is in the repository.</p></div></details></div>
+</section>
+<nav class="pager" aria-label="Pages"><a class="prev" href="/editors/"><small>Previous</small>Editors</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><div><h2>On this page</h2><ul><li><a href="#basics">The basics</a></li><li><a href="#using">Using it</a></li><li><a href="#project">The project</a></li></ul></div></aside>
+</div>
+<footer class="site">
+  <div class="wrap">
+    <div class="fcols"><div><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul></div><div><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul></div><div><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li><li><a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">Specification</a></li><li><a href="https://github.com/corecommit/iridium/issues">Report an issue</a></li></ul></div></div>
+    <p>Iridium is MIT licensed.</p>
+  </div>
+</footer>
+</body>
+</html>

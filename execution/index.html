@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How it runs - Iridium</title>
+<meta name="description" content="The static check, the interpreters and the native compiler, and when to use each.">
+<link rel="canonical" href="https://iridium-lang.github.io/execution/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Iridium">
+<meta property="og:title" content="How it runs - Iridium">
+<meta property="og:description" content="The static check, the interpreters and the native compiler, and when to use each.">
+<meta property="og:url" content="https://iridium-lang.github.io/execution/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/code.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<script src="/js/theme-init.js"></script>
+<script src="/js/theme.js" defer></script>
+<script src="/js/nav.js" defer></script>
+<script src="/js/code.js" defer></script>
+<script src="/js/toc.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/favicon.svg" alt="" width="24" height="24">Iridium</a>
+    <nav class="dnav" aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/language/">Language</a></li><li><a href="/examples/">Examples</a></li><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><button class="theme-toggle" type="button">Dark theme</button></li></ul></nav>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="panel">Menu</button>
+  </div>
+  <nav class="panel" id="panel" aria-label="Site"><div class="wrap"><h2>Site</h2><ul><li><a href="/">Home</a></li></ul><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/" aria-current="page">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source on GitHub</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li></ul><div class="foot"><button class="theme-toggle" type="button">Dark theme</button></div></div></nav>
+</header>
+<div class="wrap docs">
+<aside class="side"><nav aria-label="Documentation"><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/" aria-current="page">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></nav></aside>
+<main id="main" class="doc">
+<h1 class="pg">How it runs</h1>
+<p class="lede">From source file to running program.</p>
+<details class="otp"><summary>On this page</summary><ul><li><a href="#pipeline">The pipeline</a></li><li><a href="#three">Three ways to run</a></li><li><a href="#commands">Which command do I use?</a></li><li><a href="#exit">Exit status</a></li></ul></details>
+<section id="pipeline">
+<h2>The pipeline</h2>
+<p>Every run starts with a static check. Only programs that pass go on to execute or compile.</p><div class="flow"><div><b>Source</b>a <code>.ir</code> file</div><i>&rarr;</i><div class="hot"><b>Check</b>types, ownership, nil, exhaustiveness</div><i>&rarr;</i><div><b>Run</b>checked interpreter</div></div>
+<div class="flow"><div><b>Source</b>a <code>.ir</code> file</div><i>&rarr;</i><div class="hot"><b>Check</b>same rules</div><i>&rarr;</i><div><b>Build</b>native code via Cranelift, then a C linker</div></div>
+</section>
+<section id="three">
+<h2>Three ways to run</h2>
+<div class="tbl"><table class="stack"><thead><tr><th>Backend</th><th>What it is</th><th>Use it for</th></tr></thead><tbody><tr><td>Checked interpreter</td><td>Runs your program directly after the check. This is what <code>ir run</code> uses.</td><td>Everyday development and scripts</td></tr><tr><td>MIR interpreter</td><td>A second interpreter that works on the compiler's mid-level representation.</td><td>Described in the repository docs</td></tr><tr><td>Native compiler</td><td>Generates machine code with Cranelift. This is what <code>ir build</code> uses.</td><td>Shipping a standalone executable</td></tr></tbody></table></div>
+<p>See the <a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">specification</a> and the repository docs for details on the MIR interpreter.</p></section>
+<section id="commands">
+<h2>Which command do I use?</h2>
+<div class="tbl"><table class="stack"><thead><tr><th>Command</th><th>Executes the program?</th><th>Needs a C linker?</th><th>Produces</th></tr></thead><tbody><tr><td><code>ir check</code></td><td>No</td><td>No</td><td>Diagnostics</td></tr><tr><td><code>ir run</code></td><td>Yes</td><td>No</td><td>Program output</td></tr><tr><td><code>ir repl</code></td><td>Interactively</td><td>No</td><td>Results as you type</td></tr><tr><td><code>ir fmt</code></td><td>No</td><td>No</td><td>A reformatted file</td></tr><tr><td><code>ir build</code></td><td>Not itself</td><td>Yes</td><td>A native executable</td></tr></tbody></table></div>
+</section>
+<section id="exit">
+<h2>Exit status</h2>
+<p>A runtime failure is a panic and exits with code <code>101</code>. A program that finishes normally exits with <code>0</code>.</p><aside class="note "><b>Linker</b><p>Only <code>ir build</code> needs a C linker. If it fails with a linker error, install <code>gcc</code>. Everything else works without it.</p></aside>
+
+</section>
+<nav class="pager" aria-label="Pages"><a class="prev" href="/examples/"><small>Previous</small>Examples</a><a class="next" href="/editors/"><small>Next</small>Editors</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><div><h2>On this page</h2><ul><li><a href="#pipeline">The pipeline</a></li><li><a href="#three">Three ways to run</a></li><li><a href="#commands">Which command do I use?</a></li><li><a href="#exit">Exit status</a></li></ul></div></aside>
+</div>
+<footer class="site">
+  <div class="wrap">
+    <div class="fcols"><div><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul></div><div><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul></div><div><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li><li><a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">Specification</a></li><li><a href="https://github.com/corecommit/iridium/issues">Report an issue</a></li></ul></div></div>
+    <p>Iridium is MIT licensed.</p>
+  </div>
+</footer>
+</body>
+</html>

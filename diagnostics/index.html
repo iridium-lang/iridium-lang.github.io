@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diagnostics - Iridium</title>
+<meta name="description" content="How to read Iridium compiler and runtime diagnostics, with the known error codes.">
+<link rel="canonical" href="https://iridium-lang.github.io/diagnostics/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Iridium">
+<meta property="og:title" content="Diagnostics - Iridium">
+<meta property="og:description" content="How to read Iridium compiler and runtime diagnostics, with the known error codes.">
+<meta property="og:url" content="https://iridium-lang.github.io/diagnostics/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/code.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<script src="/js/theme-init.js"></script>
+<script src="/js/theme.js" defer></script>
+<script src="/js/nav.js" defer></script>
+<script src="/js/code.js" defer></script>
+<script src="/js/toc.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/favicon.svg" alt="" width="24" height="24">Iridium</a>
+    <nav class="dnav" aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/language/">Language</a></li><li><a href="/examples/">Examples</a></li><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><button class="theme-toggle" type="button">Dark theme</button></li></ul></nav>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="panel">Menu</button>
+  </div>
+  <nav class="panel" id="panel" aria-label="Site"><div class="wrap"><h2>Site</h2><ul><li><a href="/">Home</a></li></ul><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/" aria-current="page">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source on GitHub</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li></ul><div class="foot"><button class="theme-toggle" type="button">Dark theme</button></div></div></nav>
+</header>
+<div class="wrap docs">
+<aside class="side"><nav aria-label="Documentation"><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/" aria-current="page">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></nav></aside>
+<main id="main" class="doc">
+<h1 class="pg">Diagnostics</h1>
+<p class="lede">Learn to read what the compiler tells you.</p>
+<details class="otp"><summary>On this page</summary><ul><li><a href="#anatomy">Anatomy of a diagnostic</a></li><li><a href="#codes">Known codes</a></li><li><a href="#explain">Getting the long explanation</a></li><li><a href="#panics">Panics and exit codes</a></li><li><a href="#tips">Reading errors well</a></li></ul></details>
+<section id="anatomy">
+<h2>Anatomy of a diagnostic</h2>
+<p>Compiler and runtime errors are rustc-style: a code, a location, the source line, and a fix hint.</p><figure class="code diag" data-copy="false"><figcaption><span>Compiler output</span></figcaption><pre tabindex="0"><code><span class="e">error[IR0382]: `a` was moved and can no longer be used</span>
+<span class="d">  --&gt; use-after-move.ir:3:7</span>
+   |
+ 2 | local b = a
+   |           - moved here (tables are not copied automatically)
+ 3 | print(a[1])
+   |       ^ `a` is used here after the move
+   |
+<span class="h">   = help: if you need both, copy it: `local b = copy(a)`</span></code></pre></figure>
+<div class="tbl"><table class="stack"><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td><code>error[IR0382]</code></td><td>Severity and the stable error code. Search or <code>ir explain</code> with it.</td></tr><tr><td><code>`a` was moved ...</code></td><td>One-line summary of what went wrong.</td></tr><tr><td><code>--&gt; file:3:7</code></td><td>File, line and column of the primary problem.</td></tr><tr><td><code>-</code> label</td><td>A secondary location that explains the cause (here: where the move happened).</td></tr><tr><td><code>^</code> label</td><td>The primary location (here: the later use).</td></tr><tr><td><code>= help:</code></td><td>A suggested fix you can often apply as written.</td></tr></tbody></table></div>
+</section>
+<section id="codes">
+<h2>Known codes</h2>
+<div class="tbl"><table class="stack"><thead><tr><th>Code</th><th>Kind</th><th>Meaning</th></tr></thead><tbody><tr><td><code>IR0382</code></td><td>Compile error</td><td>A value was used after it was moved</td></tr><tr><td><code>IR0601</code></td><td>Panic</td><td>Arithmetic overflow</td></tr><tr><td><code>IR0602</code></td><td>Panic</td><td>Divide by zero</td></tr><tr><td><code>IR0603</code></td><td>Panic</td><td>Index out of range</td></tr></tbody></table></div>
+<p>This table lists the codes covered in these docs. The compiler has more. Run <code>ir explain CODE</code> for any code it prints, or see the <a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">specification</a>.</p></section>
+<section id="explain">
+<h2>Getting the long explanation</h2>
+<figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir explain IR0382
+ir explain IR0601</code></pre></figure>
+</section>
+<section id="panics">
+<h2>Panics and exit codes</h2>
+<p>Compile errors stop the program before it starts. Panics happen while it runs, and the process exits with code <code>101</code>. That makes them easy to spot in scripts and CI.</p><figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir run program.ir
+echo $?</code></pre></figure>
+<p>To handle overflow without panicking, use <code>math.checked_add</code>, which returns <code>nil</code> instead.</p></section>
+<section id="tips">
+<h2>Reading errors well</h2>
+<ul><li>Start at the top error. Later ones are often consequences of it.</li><li>Read the <code>help</code> line before anything else.</li><li>Look at the secondary label to find the real cause, not just the symptom.</li><li>Reduce to a tiny file with <code>ir check</code> when confused.</li></ul>
+</section>
+<nav class="pager" aria-label="Pages"><a class="prev" href="/ownership/"><small>Previous</small>Ownership</a><a class="next" href="/reference/"><small>Next</small>Cheat sheet</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><div><h2>On this page</h2><ul><li><a href="#anatomy">Anatomy of a diagnostic</a></li><li><a href="#codes">Known codes</a></li><li><a href="#explain">Getting the long explanation</a></li><li><a href="#panics">Panics and exit codes</a></li><li><a href="#tips">Reading errors well</a></li></ul></div></aside>
+</div>
+<footer class="site">
+  <div class="wrap">
+    <div class="fcols"><div><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul></div><div><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul></div><div><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li><li><a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">Specification</a></li><li><a href="https://github.com/corecommit/iridium/issues">Report an issue</a></li></ul></div></div>
+    <p>Iridium is MIT licensed.</p>
+  </div>
+</footer>
+</body>
+</html>

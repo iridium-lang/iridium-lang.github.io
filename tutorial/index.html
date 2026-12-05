@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tutorial - Iridium</title>
+<meta name="description" content="A ten-chapter tour of Iridium for people who already know a little Lua.">
+<link rel="canonical" href="https://iridium-lang.github.io/tutorial/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Iridium">
+<meta property="og:title" content="Tutorial - Iridium">
+<meta property="og:description" content="A ten-chapter tour of Iridium for people who already know a little Lua.">
+<meta property="og:url" content="https://iridium-lang.github.io/tutorial/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/code.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<script src="/js/theme-init.js"></script>
+<script src="/js/theme.js" defer></script>
+<script src="/js/nav.js" defer></script>
+<script src="/js/code.js" defer></script>
+<script src="/js/toc.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/favicon.svg" alt="" width="24" height="24">Iridium</a>
+    <nav class="dnav" aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/language/">Language</a></li><li><a href="/examples/">Examples</a></li><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><button class="theme-toggle" type="button">Dark theme</button></li></ul></nav>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="panel">Menu</button>
+  </div>
+  <nav class="panel" id="panel" aria-label="Site"><div class="wrap"><h2>Site</h2><ul><li><a href="/">Home</a></li></ul><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/" aria-current="page">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source on GitHub</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li></ul><div class="foot"><button class="theme-toggle" type="button">Dark theme</button></div></div></nav>
+</header>
+<div class="wrap docs">
+<aside class="side"><nav aria-label="Documentation"><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/" aria-current="page">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></nav></aside>
+<main id="main" class="doc">
+<h1 class="pg">Tutorial</h1>
+<p class="lede">Ten short chapters. Type each example, run it, and change it.</p>
+<details class="otp"><summary>On this page</summary><ul><li><a href="#c1">1. Hello, world</a></li><li><a href="#c2">2. Values and variables</a></li><li><a href="#c3">3. Making decisions and repeating</a></li><li><a href="#c4">4. Functions</a></li><li><a href="#c5">5. Tables: arrays and records</a></li><li><a href="#c6">6. Methods</a></li><li><a href="#c7">7. Ownership in one page</a></li><li><a href="#c8">8. Missing values</a></li><li><a href="#c9">9. Putting it together: a gradebook</a></li><li><a href="#c10">10. Ship it</a></li></ul></details>
+<section id="c1">
+<h2>1. Hello, world</h2>
+<p>Every program is a file of statements run top to bottom. <code>--</code> starts a comment, <code>..</code> joins strings.</p><figure class="code" data-copy="true"><figcaption><span>hello.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> name = <span class="s">"world"</span>
+print(<span class="s">"hello, "</span> .. name)</code></pre></figure>
+<figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir run hello.ir</code></pre></figure>
+</section>
+<section id="c2">
+<h2>2. Values and variables</h2>
+<p><code>local</code> creates a variable. Types are inferred, so you never write them down. Join a number into text with <code>tostring</code>.</p><figure class="code" data-copy="true"><figcaption><span>values.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> name = <span class="s">"Ada"</span>
+<span class="k">local</span> year = <span class="n">1843</span>
+<span class="k">local</span> active = <span class="k">true</span>
+<span class="k">local</span> nothing = <span class="k">nil</span>
+
+print(name .. <span class="s">" was active in "</span> .. tostring(year))</code></pre></figure>
+<aside class="note "><b>Notice</b><p>No type annotations anywhere. The checker still knows <code>year</code> is a number and will reject nonsense such as adding it to a table.</p></aside>
+</section>
+<section id="c3">
+<h2>3. Making decisions and repeating</h2>
+<p>Lua's forms, plus <code>continue</code> and compound assignment such as <code>+=</code>.</p><figure class="code" data-copy="true"><figcaption><span>flow.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> <span class="k">function</span> classify(n)
+    <span class="k">if</span> n &lt; <span class="n">0</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="s">"negative"</span>
+    <span class="k">elseif</span> n == <span class="n">0</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="s">"zero"</span>
+    <span class="k">else</span>
+        <span class="k">return</span> <span class="s">"positive"</span>
+    <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">local</span> i = <span class="n">1</span>
+<span class="k">while</span> i &lt;= <span class="n">5</span> <span class="k">do</span>
+    print(i, classify(i))
+    i += <span class="n">1</span>
+<span class="k">end</span>
+
+<span class="k">for</span> j = <span class="n">1</span>, <span class="n">10</span>, <span class="n">2</span> <span class="k">do</span>
+    <span class="k">if</span> j == <span class="n">5</span> <span class="k">then</span> <span class="k">continue</span> <span class="k">end</span>
+    print(j)                            <span class="c">-- 1 3 7 9</span>
+<span class="k">end</span></code></pre></figure>
+<p>The numeric <code>for</code> takes <code>start, stop, step</code>. The loop above skips 5, so it prints 1, 3, 7, 9.</p></section>
+<section id="c4">
+<h2>4. Functions</h2>
+<figure class="code" data-copy="true"><figcaption><span>factorial.ir</span></figcaption><pre tabindex="0"><code><span class="k">function</span> factorial(n)
+    <span class="k">if</span> n &lt;= <span class="n">1</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="n">1</span>
+    <span class="k">end</span>
+    <span class="k">return</span> n * factorial(n - <span class="n">1</span>)
+<span class="k">end</span>
+
+print(factorial(<span class="n">10</span>))                    <span class="c">-- 3628800</span></code></pre></figure>
+<p>Parameters and return values are inferred too. Use <code>local function</code> when a helper should stay private to the file.</p></section>
+<section id="c5">
+<h2>5. Tables: arrays and records</h2>
+<p>Tables are the one data structure. As arrays they are <b>1-based</b>. As records they hold named fields.</p><figure class="code" data-copy="true"><figcaption><span>tables.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> langs = { <span class="s">"Lua"</span>, <span class="s">"Rust"</span>, <span class="s">"Iridium"</span> }
+print(#langs)                           <span class="c">-- 3</span>
+print(langs[<span class="n">1</span>] <span class="k">or</span> <span class="s">"none"</span>)               <span class="c">-- Lua</span>
+
+<span class="k">local</span> point = { x = <span class="n">3</span>, y = <span class="n">4</span> }
+point.x = point.x + <span class="n">1</span>
+print(point.x)                          <span class="c">-- 4</span></code></pre></figure>
+<p>Notice <code>langs[1] or "none"</code>. Indexing can miss, so Iridium gives you a maybe-value and you supply a fallback. Chapter 8 explains why.</p></section>
+<section id="c6">
+<h2>6. Methods</h2>
+<p>A table plus functions gives you the familiar Lua class pattern. <code>:</code> passes the table as <code>self</code>.</p><figure class="code" data-copy="true"><figcaption><span>counter.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> Counter = {}
+
+<span class="k">function</span> Counter.new()
+    <span class="k">return</span> { n = <span class="n">0</span> }
+<span class="k">end</span>
+
+<span class="k">function</span> Counter:bump()
+    self.n = self.n + <span class="n">1</span>
+<span class="k">end</span>
+
+<span class="k">local</span> c = Counter.new()
+c:bump()
+c:bump()
+print(c.n)                              <span class="c">-- 2</span></code></pre></figure>
+</section>
+<section id="c7">
+<h2>7. Ownership in one page</h2>
+<p>Assigning a table <b>moves</b> it. Use <code>copy</code> when you want two.</p><figure class="code" data-copy="true"><figcaption><span>copy.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> a = { <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span> }
+<span class="k">local</span> b = copy(a)                       <span class="c">-- explicit deep copy</span>
+b[<span class="n">1</span>] = <span class="n">99</span>
+print(a[<span class="n">1</span>], b[<span class="n">1</span>])                       <span class="c">-- 1 99</span></code></pre></figure>
+<p>Skip the <code>copy</code> and the compiler stops you:</p><figure class="code" data-copy="true"><figcaption><span>move.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> a = { <span class="n">1</span>, <span class="n">2</span> }
+<span class="k">local</span> b = a
+print(a[<span class="n">1</span>])</code></pre></figure>
+<figure class="code diag" data-copy="false"><figcaption><span>Compiler output</span></figcaption><pre tabindex="0"><code><span class="e">error[IR0382]: `a` was moved and can no longer be used</span>
+<span class="d">  --&gt; use-after-move.ir:3:7</span>
+   |
+ 2 | local b = a
+   |           - moved here (tables are not copied automatically)
+ 3 | print(a[1])
+   |       ^ `a` is used here after the move
+   |
+<span class="h">   = help: if you need both, copy it: `local b = copy(a)`</span></code></pre></figure>
+<p>This is the big idea. Read <a href="/ownership/">Ownership</a> when you are ready for the full story.</p></section>
+<section id="c8">
+<h2>8. Missing values</h2>
+<p>Indexing yields a value that may be missing. Handle it with <code>or</code> for a default, or with an <code>if</code> check.</p><figure class="code" data-copy="true"><figcaption><span>nil.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> names = { <span class="s">"Ada"</span>, <span class="s">"Alan"</span> }
+
+<span class="k">local</span> first = names[<span class="n">3</span>]                  <span class="c">-- might be missing</span>
+print(first <span class="k">or</span> <span class="s">"nobody"</span>)                <span class="c">-- nobody</span>
+
+<span class="k">local</span> second = names[<span class="n">2</span>]
+<span class="k">if</span> second ~= <span class="k">nil</span> <span class="k">then</span>
+    print(second)                       <span class="c">-- Alan</span>
+<span class="k">end</span></code></pre></figure>
+<p>This turns a whole class of &quot;attempt to index a nil value&quot; crashes into compile-time messages.</p></section>
+<section id="c9">
+<h2>9. Putting it together: a gradebook</h2>
+<p>Everything so far in one small program. Each element read from the array gets a default, so the checker is satisfied.</p><figure class="code" data-copy="true"><figcaption><span>gradebook.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> scores = { <span class="n">82</span>, <span class="n">91</span>, <span class="n">77</span>, <span class="n">68</span> }
+<span class="k">local</span> total = <span class="n">0</span>
+<span class="k">local</span> best = <span class="n">0</span>
+
+<span class="k">for</span> i = <span class="n">1</span>, #scores <span class="k">do</span>
+    <span class="k">local</span> s = scores[i] <span class="k">or</span> <span class="n">0</span>
+    total += s
+    best = math.max(best, s)
+<span class="k">end</span>
+
+print(string.format(<span class="s">"{} scores, total {}, best {}"</span>, #scores, total, best))</code></pre></figure>
+<figure class="code out" data-copy="false"><figcaption><span>Output</span></figcaption><pre tabindex="0"><code>4 scores, total 318, best 91</code></pre></figure>
+<h3>Split it into modules</h3><p>A file is a module. Top-level declarations that are not <code>local</code> are exported.</p><figure class="code" data-copy="true"><figcaption><span>util.ir</span></figcaption><pre tabindex="0"><code><span class="c">-- util.ir</span>
+version = <span class="s">"1.0"</span>
+<span class="k">local</span> secret = <span class="s">"hidden"</span>
+
+<span class="k">function</span> greet(name)
+    <span class="k">return</span> <span class="s">"hello, "</span> .. name .. <span class="s">" (v"</span> .. version .. <span class="s">")"</span>
+<span class="k">end</span></code></pre></figure>
+<figure class="code" data-copy="true"><figcaption><span>main.ir</span></figcaption><pre tabindex="0"><code><span class="c">-- main.ir</span>
+<span class="k">local</span> util = require(<span class="s">"./util"</span>)
+print(util.greet(<span class="s">"ada"</span>))</code></pre></figure>
+<figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir run main.ir</code></pre></figure>
+</section>
+<section id="c10">
+<h2>10. Ship it</h2>
+<p>Compile to a native executable. This step needs a C linker.</p><figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir build main.ir -o hello
+./hello</code></pre></figure>
+<h3>Challenges</h3><ul><li>Write <code>sum(list)</code> and <code>max(list)</code> functions that work on any array.</li><li>Add a <code>withdraw</code> method to the account class that refuses to go below zero.</li><li>Make a program that triggers <code>IR0382</code>, then fix it two different ways.</li><li>Provoke <code>IR0601</code> with <code>factorial(21)</code>, then rewrite it with <code>math.checked_add</code> style checks.</li></ul>
+</section>
+<nav class="pager" aria-label="Pages"><a class="prev" href="/guide/"><small>Previous</small>Guide</a><a class="next" href="/language/"><small>Next</small>Language</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><div><h2>On this page</h2><ul><li><a href="#c1">1. Hello, world</a></li><li><a href="#c2">2. Values and variables</a></li><li><a href="#c3">3. Making decisions and repeating</a></li><li><a href="#c4">4. Functions</a></li><li><a href="#c5">5. Tables: arrays and records</a></li><li><a href="#c6">6. Methods</a></li><li><a href="#c7">7. Ownership in one page</a></li><li><a href="#c8">8. Missing values</a></li><li><a href="#c9">9. Putting it together: a gradebook</a></li><li><a href="#c10">10. Ship it</a></li></ul></div></aside>
+</div>
+<footer class="site">
+  <div class="wrap">
+    <div class="fcols"><div><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul></div><div><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul></div><div><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li><li><a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">Specification</a></li><li><a href="https://github.com/corecommit/iridium/issues">Report an issue</a></li></ul></div></div>
+    <p>Iridium is MIT licensed.</p>
+  </div>
+</footer>
+</body>
+</html>

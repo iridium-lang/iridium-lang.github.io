@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cheat sheet - Iridium</title>
+<meta name="description" content="One-page reference: syntax, operators, standard library and command line.">
+<link rel="canonical" href="https://iridium-lang.github.io/reference/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Iridium">
+<meta property="og:title" content="Cheat sheet - Iridium">
+<meta property="og:description" content="One-page reference: syntax, operators, standard library and command line.">
+<meta property="og:url" content="https://iridium-lang.github.io/reference/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/code.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<script src="/js/theme-init.js"></script>
+<script src="/js/theme.js" defer></script>
+<script src="/js/nav.js" defer></script>
+<script src="/js/code.js" defer></script>
+<script src="/js/toc.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/favicon.svg" alt="" width="24" height="24">Iridium</a>
+    <nav class="dnav" aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/language/">Language</a></li><li><a href="/examples/">Examples</a></li><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><button class="theme-toggle" type="button">Dark theme</button></li></ul></nav>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="panel">Menu</button>
+  </div>
+  <nav class="panel" id="panel" aria-label="Site"><div class="wrap"><h2>Site</h2><ul><li><a href="/">Home</a></li></ul><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/" aria-current="page">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source on GitHub</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li></ul><div class="foot"><button class="theme-toggle" type="button">Dark theme</button></div></div></nav>
+</header>
+<div class="wrap docs">
+<aside class="side"><nav aria-label="Documentation"><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/" aria-current="page">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></nav></aside>
+<main id="main" class="doc">
+<h1 class="pg">Cheat sheet</h1>
+<p class="lede">The whole language, compressed.</p>
+<details class="otp"><summary>On this page</summary><ul><li><a href="#syntax">Syntax</a></li><li><a href="#ops">Operators</a></li><li><a href="#std">Standard library</a></li><li><a href="#cli">Command line</a></li><li><a href="#codes">Codes and exit status</a></li></ul></details>
+<section id="syntax">
+<h2>Syntax</h2>
+<div class="tbl"><table class="stack"><thead><tr><th>Form</th><th>Example</th></tr></thead><tbody><tr><td>Comment</td><td><code>-- text</code></td></tr><tr><td>Variable</td><td><code>local x = 1</code></td></tr><tr><td>Function</td><td><code>function f(a) return a end</code></td></tr><tr><td>Private function</td><td><code>local function f(a) ... end</code></td></tr><tr><td>Method</td><td><code>function T:m() ... end</code>, called <code>t:m()</code></td></tr><tr><td>If</td><td><code>if c then ... elseif d then ... else ... end</code></td></tr><tr><td>While</td><td><code>while c do ... end</code></td></tr><tr><td>Numeric for</td><td><code>for i = 1, 10, 2 do ... end</code></td></tr><tr><td>Skip iteration</td><td><code>continue</code></td></tr><tr><td>Array</td><td><code>{ 1, 2, 3 }</code>, first element is <code>a[1]</code></td></tr><tr><td>Record</td><td><code>{ name = "Ada" }</code></td></tr><tr><td>Length</td><td><code>#a</code></td></tr></tbody></table></div>
+</section>
+<section id="ops">
+<h2>Operators</h2>
+<div class="tbl"><table class="stack"><thead><tr><th>Operator</th><th>Meaning</th></tr></thead><tbody><tr><td><code>..</code></td><td>Join strings</td></tr><tr><td><code>+ - *</code></td><td>Arithmetic. Overflow panics</td></tr><tr><td><code>== ~=</code></td><td>Equal, not equal</td></tr><tr><td><code>&lt; &lt;= &gt; &gt;=</code></td><td>Comparison</td></tr><tr><td><code>and or</code></td><td>Logic. <code>or</code> also supplies defaults for maybe-values</td></tr><tr><td><code>+=</code></td><td>Add and assign</td></tr></tbody></table></div>
+</section>
+<section id="std">
+<h2>Standard library</h2>
+<div class="tbl"><table class="stack"><thead><tr><th>Name</th><th>Purpose</th></tr></thead><tbody><tr><td><code>print</code></td><td>Write to standard output</td></tr><tr><td><code>tostring</code></td><td>Value to text</td></tr><tr><td><code>copy</code></td><td>Deep copy</td></tr><tr><td><code>require</code></td><td>Load a module</td></tr><tr><td><code>string.upper</code></td><td>Upper-case</td></tr><tr><td><code>string.format</code></td><td><code>{}</code> placeholders</td></tr><tr><td><code>string.split</code></td><td>Split on a separator</td></tr><tr><td><code>math.max</code></td><td>Largest argument</td></tr><tr><td><code>math.checked_add</code></td><td>Add or <code>nil</code> on overflow</td></tr></tbody></table></div>
+</section>
+<section id="cli">
+<h2>Command line</h2>
+<figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir run FILE.ir            # check, then run
+ir check FILE.ir          # check only
+ir build FILE.ir -o OUT   # native executable
+ir fmt FILE.ir            # format in place
+ir repl                   # interactive
+ir explain CODE           # long diagnostic text</code></pre></figure>
+</section>
+<section id="codes">
+<h2>Codes and exit status</h2>
+<div class="tbl"><table class="stack"><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Move error</td><td><code>IR0382</code></td></tr><tr><td>Overflow</td><td><code>IR0601</code></td></tr><tr><td>Divide by zero</td><td><code>IR0602</code></td></tr><tr><td>Index out of range</td><td><code>IR0603</code></td></tr><tr><td>Panic exit code</td><td><code>101</code></td></tr></tbody></table></div>
+
+</section>
+<nav class="pager" aria-label="Pages"><a class="prev" href="/diagnostics/"><small>Previous</small>Diagnostics</a><a class="next" href="/examples/"><small>Next</small>Examples</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><div><h2>On this page</h2><ul><li><a href="#syntax">Syntax</a></li><li><a href="#ops">Operators</a></li><li><a href="#std">Standard library</a></li><li><a href="#cli">Command line</a></li><li><a href="#codes">Codes and exit status</a></li></ul></div></aside>
+</div>
+<footer class="site">
+  <div class="wrap">
+    <div class="fcols"><div><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul></div><div><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul></div><div><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li><li><a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">Specification</a></li><li><a href="https://github.com/corecommit/iridium/issues">Report an issue</a></li></ul></div></div>
+    <p>Iridium is MIT licensed.</p>
+  </div>
+</footer>
+</body>
+</html>

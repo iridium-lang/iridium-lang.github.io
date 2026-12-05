@@ -1,0 +1,22 @@
+/* Design tokens: colour, spacing, radius. Light is the default; dark follows the OS
+   unless the visitor picked a theme (data-theme on <html>). */
+:root{
+  color-scheme:light;
+  --bg:#fff;--fg:#111;--mid:#4d4d4d;--dim:#707070;--line:#e2e2e2;--code:#f6f7f8;--panel:#fafafa;
+  --acc:#2f48cf;--acc-soft:#eef1ff;--str:#16794a;--num:#a8470a;--err:#c0262d;--ok:#16794a;--warn:#946200;
+  --r:8px;--head:60px;--side:232px;--toc:190px;--gap:clamp(20px,5vw,32px);
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0b0b0c;--fg:#ececec;--mid:#b0b0b0;--dim:#8a8a8a;--line:#27272a;--code:#141416;--panel:#101012;
+    --acc:#93a5ff;--acc-soft:#161a2e;--str:#7ee0a8;--num:#f0a35e;--err:#ff7b80;--ok:#7ee0a8;--warn:#e8c25a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b0b0c;--fg:#ececec;--mid:#b0b0b0;--dim:#8a8a8a;--line:#27272a;--code:#141416;--panel:#101012;
+  --acc:#93a5ff;--acc-soft:#161a2e;--str:#7ee0a8;--num:#f0a35e;--err:#ff7b80;--ok:#7ee0a8;--warn:#e8c25a;
+}

@@ -3,66 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Iridium</title>
-<meta name="description" content="Iridium: Lua's syntax, Rust's guarantees.">
-<link rel="stylesheet" href="style.css">
-<script src="site.js" defer></script>
+<title>Iridium: Lua's syntax, Rust's guarantees</title>
+<meta name="description" content="Iridium is a statically checked, memory-safe language with Lua&#x27;s syntax and Rust&#x27;s guarantees. Ownership, borrowing and nil safety are inferred.">
+<link rel="canonical" href="https://iridium-lang.github.io/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Iridium">
+<meta property="og:title" content="Iridium: Lua's syntax, Rust's guarantees">
+<meta property="og:description" content="Iridium is a statically checked, memory-safe language with Lua&#x27;s syntax and Rust&#x27;s guarantees. Ownership, borrowing and nil safety are inferred.">
+<meta property="og:url" content="https://iridium-lang.github.io/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/code.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<script src="/js/theme-init.js"></script>
+<script src="/js/theme.js" defer></script>
+<script src="/js/nav.js" defer></script>
+<script src="/js/code.js" defer></script>
+<script src="/js/toc.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="index.html">Iridium</a>
-    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav id="nav" aria-label="Main">
-      <ul>
-        <li><a href="index.html" aria-current="page">Home</a></li><li><a href="install.html">Install</a></li><li><a href="guide.html">Guide</a></li><li><a href="language.html">Language</a></li><li><a href="examples.html">Examples</a></li>
-        <li><a href="https://github.com/corecommit/iridium">Source</a></li>
-        <li><button class="theme" id="theme" type="button">Theme</button></li>
-      </ul>
-    </nav>
+    <a class="brand" href="/"><img src="/assets/favicon.svg" alt="" width="24" height="24">Iridium</a>
+    <nav class="dnav" aria-label="Main"><ul><li><a href="/" aria-current="page">Home</a></li><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/language/">Language</a></li><li><a href="/examples/">Examples</a></li><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><button class="theme-toggle" type="button">Dark theme</button></li></ul></nav>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="panel">Menu</button>
   </div>
+  <nav class="panel" id="panel" aria-label="Site"><div class="wrap"><h2>Site</h2><ul><li><a href="/" aria-current="page">Home</a></li></ul><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source on GitHub</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li></ul><div class="foot"><button class="theme-toggle" type="button">Dark theme</button></div></div></nav>
 </header>
-<main class="wrap">
-
+<main id="main">
+<div class="wrap">
 <section class="hero">
+  <span class="eyebrow">Statically checked, memory safe</span>
   <h1>Lua's syntax.<br>Rust's guarantees.</h1>
   <p class="lead">Iridium is a statically checked, memory-safe language a Lua programmer can read on day one. Ownership, borrowing, checked <code>nil</code> and exhaustiveness are all <b>inferred</b>. No <code>&amp;</code>, no lifetimes, no annotations.</p>
-  <div class="cta"><a class="btn" href="install.html">Install</a><a class="btn alt" href="guide.html">Read the guide</a></div>
-  <pre><code><span class="c">-- Types and parameter modes are inferred.</span>
+  <div class="cta"><a class="btn" href="/install/">Install</a><a class="btn alt" href="/guide/">Read the guide</a><a class="btn alt" href="/tutorial/">Take the tutorial</a></div>
+  <figure class="code" data-copy="true"><figcaption><span>account.ir</span></figcaption><pre tabindex="0"><code><span class="c">-- Types and parameter modes are inferred.</span>
 <span class="c">-- `deposit` changes `acct` in place, so `a` is still usable.</span>
 <span class="k">function</span> make_account(owner)
-    <span class="k">return</span> { owner = owner, balance = <span class="s">0</span> }
+    <span class="k">return</span> { owner = owner, balance = <span class="n">0</span> }
 <span class="k">end</span>
 
 <span class="k">function</span> deposit(acct, amount)
     acct.balance = acct.balance + amount
 <span class="k">end</span>
 
-<span class="k">local</span> a = make_account(<span class="s">&quot;Ada&quot;</span>)
-deposit(a, <span class="s">50</span>)
-print(a.balance)                        <span class="c">-- 50</span></code></pre>
+<span class="k">local</span> a = make_account(<span class="s">"Ada"</span>)
+deposit(a, <span class="n">50</span>)
+print(a.balance)                        <span class="c">-- 50</span></code></pre></figure>
+
 </section>
-<section>
+
+<section class="band">
+  <h2>Why Iridium</h2>
+  <p class="sub">Safety usually costs syntax. Here it costs nothing you can see.</p>
   <div class="grid">
-    <div class="feat"><h2>Inferred ownership</h2><p>Values move by default. The compiler works out when something is borrowed, changed in place or moved. You write plain Lua.</p></div>
-    <div class="feat"><h2>Checked nil</h2><p>Indexing gives you a value that might be missing, and the compiler makes you handle it.</p></div>
-    <div class="feat"><h2>Errors you can read</h2><p>Compiler and runtime errors are rustc-style diagnostics with a code, a location and a fix hint.</p></div>
-    <div class="feat"><h2>Three ways to run</h2><p>A checked interpreter, a MIR interpreter, and a native compiler built on Cranelift.</p></div>
+    <div class="feat"><h3>Inferred ownership</h3><p>Values move by default. The compiler works out when something is borrowed, changed in place or moved. You write plain Lua.</p></div>
+    <div class="feat"><h3>Checked nil</h3><p>Indexing gives you a value that might be missing, and the compiler makes you handle it.</p></div>
+    <div class="feat"><h3>Errors you can read</h3><p>Compiler and runtime errors are rustc-style diagnostics with a code, a location and a fix hint.</p></div>
+    <div class="feat"><h3>Three ways to run</h3><p>A checked interpreter, a MIR interpreter, and a native compiler built on Cranelift.</p></div>
+    <div class="feat"><h3>Lua you already know</h3><p><code>local</code>, <code>function ... end</code>, <code>..</code>, 1-based arrays. Plus <code>continue</code>, <code>+=</code> and <code>copy</code>.</p></div>
+    <div class="feat"><h3>One small tool</h3><p>A single binary, <code>ir</code>, to run, check, build, format, explore and explain.</p></div>
   </div>
 </section>
-<section>
-  <ul class="links">
-    <li><a href="install.html"><b>Install</b><span>Arch, Windows, or build from source</span></a></li>
-    <li><a href="guide.html"><b>Guide</b><span>From an empty file to a native executable</span></a></li>
-    <li><a href="language.html"><b>Language</b><span>Ownership, nil safety, the standard library, modules</span></a></li>
-    <li><a href="examples.html"><b>Examples</b><span>Complete programs you can run</span></a></li>
-  </ul>
+
+<section class="band">
+  <h2>The compiler has your back</h2>
+  <p class="sub">Use a table after it moved and you get a plain-language error with the fix, not a crash at 3am.</p>
+  <figure class="code" data-copy="true"><figcaption><span>use-after-move.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> a = { <span class="n">1</span>, <span class="n">2</span> }
+<span class="k">local</span> b = a
+print(a[<span class="n">1</span>])</code></pre></figure>
+<figure class="code diag" data-copy="false"><figcaption><span>Compiler output</span></figcaption><pre tabindex="0"><code><span class="e">error[IR0382]: `a` was moved and can no longer be used</span>
+<span class="d">  --&gt; use-after-move.ir:3:7</span>
+   |
+ 2 | local b = a
+   |           - moved here (tables are not copied automatically)
+ 3 | print(a[1])
+   |       ^ `a` is used here after the move
+   |
+<span class="h">   = help: if you need both, copy it: `local b = copy(a)`</span></code></pre></figure>
+
+  <p><a href="/ownership/">How ownership works</a> &middot; <a href="/diagnostics/">Reading diagnostics</a></p>
 </section>
+
+<section class="band">
+  <h2>Get going in three steps</h2>
+  <ol class="steps">
+<li><b>Install <code>ir</code>.</b>
+<p>Arch repository, Windows setup program, or build from source. See <a href="/install/">Install</a>.</p></li>
+<li><b>Write <code>hello.ir</code>.</b>
+<figure class="code" data-copy="true"><figcaption><span>hello.ir</span></figcaption><pre tabindex="0"><code><span class="k">local</span> name = <span class="s">"world"</span>
+print(<span class="s">"hello, "</span> .. name)</code></pre></figure>
+</li>
+<li><b>Run it.</b>
+<figure class="code" data-copy="true"><figcaption><span>Shell</span></figcaption><pre tabindex="0"><code>ir run hello.ir</code></pre></figure>
+<p>Then compile it with <code>ir build hello.ir -o hello</code>.</p></li>
+</ol>
+
+</section>
+
+<section class="band">
+  <h2>Explore</h2>
+  <p class="sub">Pick the path that fits.</p>
+  <ul class="cards"><li><a class="card" href="/install/"><b>Install</b><span>Arch, Windows, other Linux, or build from source</span></a></li><li><a class="card" href="/guide/"><b>Guide</b><span>From an empty file to a native executable</span></a></li><li><a class="card" href="/tutorial/"><b>Tutorial</b><span>Ten chapters, from values to modules</span></a></li><li><a class="card" href="/language/"><b>Language</b><span>Ownership, nil safety, the standard library, modules</span></a></li><li><a class="card" href="/ownership/"><b>Ownership</b><span>The one new idea, explained</span></a></li><li><a class="card" href="/diagnostics/"><b>Diagnostics</b><span>Read compiler errors and error codes</span></a></li><li><a class="card" href="/examples/"><b>Examples</b><span>Complete programs you can run</span></a></li><li><a class="card" href="/execution/"><b>How it runs</b><span>Check, interpret, or compile natively</span></a></li></ul>
+
+</section>
+</div>
 </main>
-<footer>
+<footer class="site">
   <div class="wrap">
+    <div class="fcols"><div><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul></div><div><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul></div><div><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li><li><a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">Specification</a></li><li><a href="https://github.com/corecommit/iridium/issues">Report an issue</a></li></ul></div></div>
     <p>Iridium is MIT licensed.</p>
-    <p><a href="https://github.com/corecommit/iridium">Source</a> <a href="https://github.com/corecommit/iridium/releases">Releases</a> <a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">Specification</a></p>
   </div>
 </footer>
 </body>

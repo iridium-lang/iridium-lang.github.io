@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Language - Iridium</title>
+<meta name="description" content="Syntax, control flow, tables, ownership, nil safety, the standard library and modules.">
+<link rel="canonical" href="https://iridium-lang.github.io/language/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Iridium">
+<meta property="og:title" content="Language - Iridium">
+<meta property="og:description" content="Syntax, control flow, tables, ownership, nil safety, the standard library and modules.">
+<meta property="og:url" content="https://iridium-lang.github.io/language/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/code.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<script src="/js/theme-init.js"></script>
+<script src="/js/theme.js" defer></script>
+<script src="/js/nav.js" defer></script>
+<script src="/js/code.js" defer></script>
+<script src="/js/toc.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><img src="/assets/favicon.svg" alt="" width="24" height="24">Iridium</a>
+    <nav class="dnav" aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/language/" aria-current="page">Language</a></li><li><a href="/examples/">Examples</a></li><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><button class="theme-toggle" type="button">Dark theme</button></li></ul></nav>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="panel">Menu</button>
+  </div>
+  <nav class="panel" id="panel" aria-label="Site"><div class="wrap"><h2>Site</h2><ul><li><a href="/">Home</a></li></ul><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/" aria-current="page">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source on GitHub</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li></ul><div class="foot"><button class="theme-toggle" type="button">Dark theme</button></div></div></nav>
+</header>
+<div class="wrap docs">
+<aside class="side"><nav aria-label="Documentation"><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul><h2>Language</h2><ul><li><a href="/language/" aria-current="page">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></nav></aside>
+<main id="main" class="doc">
+<h1 class="pg">Language</h1>
+<p class="lede">Everything in Iridium on one page.</p>
+<details class="otp"><summary>On this page</summary><ul><li><a href="#basics">Basics</a></li><li><a href="#flow">Control flow</a></li><li><a href="#functions">Functions</a></li><li><a href="#tables">Tables and methods</a></li><li><a href="#ownership">Ownership</a></li><li><a href="#nil">Nil safety</a></li><li><a href="#stdlib">Standard library</a></li><li><a href="#modules">Modules</a></li><li><a href="#panics">Panics</a></li><li><a href="#lua">Coming from Lua</a></li></ul></details>
+<section id="basics">
+<h2>Basics</h2>
+<p>Comments start with <code>--</code>. Arrays and indexing are 1-based. Types are inferred. Source files end in <code>.ir</code>.</p><figure class="code" data-copy="true"><figcaption><span>basics.ir</span></figcaption><pre tabindex="0"><code><span class="c">-- a comment</span>
+<span class="k">local</span> name = <span class="s">"Ada"</span>                      <span class="c">-- text</span>
+<span class="k">local</span> count = <span class="n">3</span>                         <span class="c">-- number</span>
+<span class="k">local</span> ready = <span class="k">true</span>                      <span class="c">-- boolean</span>
+<span class="k">local</span> nothing = <span class="k">nil</span>                     <span class="c">-- no value</span>
+print(<span class="s">"hello, "</span> .. name)                <span class="c">-- .. joins strings</span>
+print(tostring(count))                  <span class="c">-- number to text</span></code></pre></figure>
+<p>The largest integer used in the docs is <code>9223372036854775807</code>. Arithmetic that would go past it is a runtime panic (<code>IR0601</code>), never a silent wrap.</p></section>
+<section id="flow">
+<h2>Control flow</h2>
+<p>Lua's forms, plus <code>continue</code> and compound assignment like <code>+=</code>.</p><figure class="code" data-copy="true"><figcaption><span>Iridium</span></figcaption><pre tabindex="0"><code><span class="k">local</span> <span class="k">function</span> classify(n)
+    <span class="k">if</span> n &lt; <span class="n">0</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="s">"negative"</span>
+    <span class="k">elseif</span> n == <span class="n">0</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="s">"zero"</span>
+    <span class="k">else</span>
+        <span class="k">return</span> <span class="s">"positive"</span>
+    <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">local</span> i = <span class="n">1</span>
+<span class="k">while</span> i &lt;= <span class="n">5</span> <span class="k">do</span>
+    print(i, classify(i))
+    i += <span class="n">1</span>
+<span class="k">end</span>
+
+<span class="k">for</span> j = <span class="n">1</span>, <span class="n">10</span>, <span class="n">2</span> <span class="k">do</span>
+    <span class="k">if</span> j == <span class="n">5</span> <span class="k">then</span> <span class="k">continue</span> <span class="k">end</span>
+    print(j)                            <span class="c">-- 1 3 7 9</span>
+<span class="k">end</span></code></pre></figure>
+</section>
+<section id="functions">
+<h2>Functions</h2>
+<p>Declare with <code>function</code>, or <code>local function</code> to keep a helper private. Parameter types and parameter modes (borrowed, changed in place, or moved) are inferred from how the body uses them.</p><figure class="code" data-copy="true"><figcaption><span>Iridium</span></figcaption><pre tabindex="0"><code><span class="k">function</span> make_account(owner)
+    <span class="k">return</span> { owner = owner, balance = <span class="n">0</span> }
+<span class="k">end</span>
+
+<span class="k">function</span> deposit(acct, amount)
+    acct.balance = acct.balance + amount
+<span class="k">end</span>
+
+<span class="k">local</span> a = make_account(<span class="s">"Ada"</span>)
+deposit(a, <span class="n">50</span>)
+print(a.balance)                        <span class="c">-- 50</span></code></pre></figure>
+</section>
+<section id="tables">
+<h2>Tables and methods</h2>
+<p>A table plus functions gives you the familiar Lua class pattern, now statically checked.</p><figure class="code" data-copy="true"><figcaption><span>Iridium</span></figcaption><pre tabindex="0"><code><span class="k">local</span> Account = {}
+
+<span class="k">function</span> Account.new(owner)
+    <span class="k">return</span> { owner = owner, balance = <span class="n">0</span> }
+<span class="k">end</span>
+
+<span class="k">function</span> Account:deposit(amount)
+    self.balance = self.balance + amount
+<span class="k">end</span>
+
+<span class="k">function</span> Account:describe()
+    <span class="k">return</span> self.owner .. <span class="s">" has "</span> .. tostring(self.balance)
+<span class="k">end</span>
+
+<span class="k">local</span> a = Account.new(<span class="s">"Ada"</span>)
+a:deposit(<span class="n">50</span>)
+a:deposit(<span class="n">25</span>)
+print(a:describe())                     <span class="c">-- Ada has 75</span></code></pre></figure>
+</section>
+<section id="ownership">
+<h2>Ownership</h2>
+<p>Assigning a table moves it. If you want two, say so with <code>copy</code>.</p><figure class="code" data-copy="true"><figcaption><span>Iridium</span></figcaption><pre tabindex="0"><code><span class="k">local</span> a = { <span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span> }
+<span class="k">local</span> b = copy(a)                       <span class="c">-- explicit deep copy</span>
+b[<span class="n">1</span>] = <span class="n">99</span>
+print(a[<span class="n">1</span>], b[<span class="n">1</span>])                       <span class="c">-- 1 99</span></code></pre></figure>
+<p>Using a value after it has moved is a compile error, not a crash.</p><figure class="code" data-copy="true"><figcaption><span>Iridium</span></figcaption><pre tabindex="0"><code><span class="k">local</span> a = { <span class="n">1</span>, <span class="n">2</span> }
+<span class="k">local</span> b = a
+print(a[<span class="n">1</span>])</code></pre></figure>
+<figure class="code diag" data-copy="false"><figcaption><span>Compiler output</span></figcaption><pre tabindex="0"><code><span class="e">error[IR0382]: `a` was moved and can no longer be used</span>
+<span class="d">  --&gt; use-after-move.ir:3:7</span>
+   |
+ 2 | local b = a
+   |           - moved here (tables are not copied automatically)
+ 3 | print(a[1])
+   |       ^ `a` is used here after the move
+   |
+<span class="h">   = help: if you need both, copy it: `local b = copy(a)`</span></code></pre></figure>
+<p>More in <a href="/ownership/">Ownership</a>.</p></section>
+<section id="nil">
+<h2>Nil safety</h2>
+<p>Indexing yields a value that may be missing. Handle it, or the program does not compile.</p><figure class="code" data-copy="true"><figcaption><span>Iridium</span></figcaption><pre tabindex="0"><code><span class="k">local</span> names = { <span class="s">"Ada"</span>, <span class="s">"Alan"</span> }
+
+<span class="k">local</span> first = names[<span class="n">3</span>]                  <span class="c">-- might be missing</span>
+print(first <span class="k">or</span> <span class="s">"nobody"</span>)                <span class="c">-- nobody</span>
+
+<span class="k">local</span> second = names[<span class="n">2</span>]
+<span class="k">if</span> second ~= <span class="k">nil</span> <span class="k">then</span>
+    print(second)                       <span class="c">-- Alan</span>
+<span class="k">end</span></code></pre></figure>
+<div class="tbl"><table class="stack"><thead><tr><th>Pattern</th><th>Use when</th></tr></thead><tbody><tr><td><code>x or default</code></td><td>You have a sensible fallback</td></tr><tr><td><code>if x ~= nil then ... end</code></td><td>The missing case needs different code</td></tr></tbody></table></div>
+</section>
+<section id="stdlib">
+<h2>Standard library</h2>
+<p>Three namespaces: <code>string</code>, <code>math</code> and <code>table</code>. Call them dotted, or as methods.</p><figure class="code" data-copy="true"><figcaption><span>Iridium</span></figcaption><pre tabindex="0"><code>print(string.upper(<span class="s">"iridium"</span>))             <span class="c">-- IRIDIUM</span>
+print(string.format(<span class="s">"{} v{}"</span>, <span class="s">"iridium"</span>, <span class="n">1</span>))
+print(string.split(<span class="s">"a:b:c"</span>, <span class="s">":"</span>)[<span class="n">2</span>])        <span class="c">-- b</span>
+print(math.max(<span class="n">1</span>, <span class="n">9</span>, <span class="n">4</span>))                   <span class="c">-- 9</span>
+
+<span class="c">-- Overflow is checked. This returns nil instead of wrapping.</span>
+<span class="k">local</span> maybe = math.checked_add(<span class="n">9223372036854775807</span>, <span class="n">1</span>)
+<span class="k">if</span> maybe == <span class="k">nil</span> <span class="k">then</span> print(<span class="s">"overflow caught"</span>) <span class="k">end</span></code></pre></figure>
+<div class="tbl"><table class="stack"><thead><tr><th>Name</th><th>Purpose</th></tr></thead><tbody><tr><td><code>print(...)</code></td><td>Write values to standard output</td></tr><tr><td><code>tostring(x)</code></td><td>Convert a value to text</td></tr><tr><td><code>copy(x)</code></td><td>Explicit deep copy of a table</td></tr><tr><td><code>require(path)</code></td><td>Load another file as a module</td></tr><tr><td><code>string.upper</code></td><td>Upper-case a string</td></tr><tr><td><code>string.format</code></td><td>Fill <code>{}</code> placeholders</td></tr><tr><td><code>string.split</code></td><td>Split text on a separator</td></tr><tr><td><code>math.max</code></td><td>Largest of the arguments</td></tr><tr><td><code>math.checked_add</code></td><td>Add, returning <code>nil</code> on overflow</td></tr></tbody></table></div>
+</section>
+<section id="modules">
+<h2>Modules</h2>
+<p>A file is a module. Top-level declarations that are not <code>local</code> are exported.</p><figure class="code" data-copy="true"><figcaption><span>Iridium</span></figcaption><pre tabindex="0"><code><span class="c">-- util.ir</span>
+version = <span class="s">"1.0"</span>
+<span class="k">local</span> secret = <span class="s">"hidden"</span>
+
+<span class="k">function</span> greet(name)
+    <span class="k">return</span> <span class="s">"hello, "</span> .. name .. <span class="s">" (v"</span> .. version .. <span class="s">")"</span>
+<span class="k">end</span></code></pre></figure>
+<figure class="code" data-copy="true"><figcaption><span>Iridium</span></figcaption><pre tabindex="0"><code><span class="c">-- main.ir</span>
+<span class="k">local</span> util = require(<span class="s">"./util"</span>)
+print(util.greet(<span class="s">"ada"</span>))</code></pre></figure>
+</section>
+<section id="panics">
+<h2>Panics</h2>
+<p>Runtime failures are diagnostics too, and exit with code 101: <code>IR0601</code> arithmetic overflow, <code>IR0602</code> divide by zero, <code>IR0603</code> index out of range. Run <code>ir explain IR0601</code> for the long form.</p></section>
+<section id="lua">
+<h2>Coming from Lua</h2>
+<div class="tbl"><table class="stack"><thead><tr><th>Topic</th><th>Lua</th><th>Iridium</th></tr></thead><tbody><tr><td>Syntax</td><td><code>local</code>, <code>function ... end</code>, <code>..</code>, <code>--</code></td><td>Same</td></tr><tr><td>Indexing</td><td>1-based</td><td>1-based</td></tr><tr><td>Type errors</td><td>Found at runtime</td><td>Found by the checker before the program runs</td></tr><tr><td>Assigning a table</td><td>Two names, one table</td><td>Moves it. Use <code>copy</code> for two</td></tr><tr><td>Missing index</td><td><code>nil</code> flows on silently</td><td>A maybe-value you must handle</td></tr><tr><td>Overflow</td><td>Can wrap</td><td>Panics, or use <code>math.checked_add</code></td></tr><tr><td>Extras</td><td></td><td><code>continue</code>, <code>+=</code>, <code>copy</code></td></tr></tbody></table></div>
+<p>For the formal rules, see the <a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">specification</a>.</p>
+</section>
+<nav class="pager" aria-label="Pages"><a class="prev" href="/tutorial/"><small>Previous</small>Tutorial</a><a class="next" href="/ownership/"><small>Next</small>Ownership</a></nav>
+</main>
+<aside class="toc" aria-label="On this page"><div><h2>On this page</h2><ul><li><a href="#basics">Basics</a></li><li><a href="#flow">Control flow</a></li><li><a href="#functions">Functions</a></li><li><a href="#tables">Tables and methods</a></li><li><a href="#ownership">Ownership</a></li><li><a href="#nil">Nil safety</a></li><li><a href="#stdlib">Standard library</a></li><li><a href="#modules">Modules</a></li><li><a href="#panics">Panics</a></li><li><a href="#lua">Coming from Lua</a></li></ul></div></aside>
+</div>
+<footer class="site">
+  <div class="wrap">
+    <div class="fcols"><div><h2>Start</h2><ul><li><a href="/install/">Install</a></li><li><a href="/guide/">Guide</a></li><li><a href="/tutorial/">Tutorial</a></li></ul></div><div><h2>Language</h2><ul><li><a href="/language/">Language</a></li><li><a href="/ownership/">Ownership</a></li><li><a href="/diagnostics/">Diagnostics</a></li><li><a href="/reference/">Cheat sheet</a></li><li><a href="/examples/">Examples</a></li></ul></div><div><h2>Tools</h2><ul><li><a href="/execution/">How it runs</a></li><li><a href="/editors/">Editors</a></li><li><a href="/faq/">FAQ</a></li></ul></div><div><h2>Project</h2><ul><li><a href="https://github.com/corecommit/iridium">Source</a></li><li><a href="https://github.com/corecommit/iridium/releases">Releases</a></li><li><a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">Specification</a></li><li><a href="https://github.com/corecommit/iridium/issues">Report an issue</a></li></ul></div></div>
+    <p>Iridium is MIT licensed.</p>
+  </div>
+</footer>
+</body>
+</html>

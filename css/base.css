@@ -1,0 +1,31 @@
+/* Reset and element defaults. */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--head) + env(safe-area-inset-top,0px) + 16px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1;min-width:0}
+a{color:var(--fg);text-underline-offset:3px;text-decoration-color:var(--dim)}
+a:hover{text-decoration-color:var(--fg)}
+main a:not(.btn):not(.card):not(.anchor){color:var(--acc)}
+img,svg{max-width:100%}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
+::selection{background:var(--acc);color:var(--bg)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--fg);color:var(--bg);padding:10px 14px;z-index:100;border-radius:var(--r)}
+.skip:focus{left:8px}
+h1,h2,h3{line-height:1.2;letter-spacing:-.02em}
+h1{font-size:clamp(36px,9vw,62px);line-height:1.05;margin:0 0 20px;letter-spacing:-.035em}
+h1.pg{font-size:clamp(32px,7vw,46px);margin:0 0 10px}
+h2{font-size:clamp(22px,5vw,27px);margin:0 0 12px;position:relative}
+h3{font-size:18px;margin:26px 0 8px}
+p{margin:0 0 16px}
+ul,ol{margin:0 0 16px;padding-left:1.3em}
+li{margin-bottom:6px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+code{font:.9em var(--mono)}
+p code,li code,td code,th code,dd code,summary code{background:var(--code);padding:1px 6px;border:1px solid var(--line);border-radius:5px;overflow-wrap:anywhere}
+kbd{font:.85em var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--code)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mid);font-size:12.5px;text-transform:uppercase;letter-spacing:.07em}
+td:first-child{white-space:nowrap}
+dl{margin:0 0 16px}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:var(--mid)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
