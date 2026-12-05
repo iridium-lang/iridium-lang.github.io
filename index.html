@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iridium</title>
+<meta name="description" content="Iridium: Lua's syntax, Rust's guarantees. A statically checked, memory-safe language with everything inferred.">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#fff; --fg:#111; --mid:#555; --dim:#888; --line:#ddd; --code:#f5f5f5;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0b0b0b; --fg:#eee; --mid:#aaa; --dim:#777; --line:#262626; --code:#141414;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0b0b0b; --fg:#eee; --mid:#aaa; --dim:#777; --line:#262626; --code:#141414;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--fg); text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--dim)}
+a:hover{text-decoration-color:var(--fg)}
+.wrap{max-width:760px; margin:0 auto; padding:0 24px}
+header{border-bottom:1px solid var(--line)}
+nav{display:flex; align-items:center; justify-content:space-between; height:56px}
+nav .name{font-weight:700; letter-spacing:.02em; text-decoration:none}
+nav ul{display:flex; gap:22px; list-style:none; margin:0; padding:0; font-size:14px}
+nav a{color:var(--mid); text-decoration:none}
+nav a:hover{color:var(--fg)}
+button.theme{
+  font:inherit; font-size:14px; color:var(--mid); background:none; border:0;
+  padding:0; cursor:pointer;
+}
+button.theme:hover{color:var(--fg)}
+.hero{padding:88px 0 64px}
+h1{font-size:clamp(40px,8vw,64px); line-height:1.05; margin:0 0 20px; letter-spacing:-.03em; font-weight:700}
+.lead{font-size:20px; color:var(--mid); max-width:34em; margin:0 0 32px}
+.lead b{color:var(--fg); font-weight:600}
+.cta{display:flex; gap:12px; flex-wrap:wrap}
+.btn{
+  display:inline-block; padding:10px 18px; border:1px solid var(--fg);
+  text-decoration:none; font-size:15px; background:var(--fg); color:var(--bg);
+}
+.btn.alt{background:transparent; color:var(--fg)}
+.btn:hover{opacity:.8}
+section{padding:56px 0; border-top:1px solid var(--line)}
+h2{font-size:26px; letter-spacing:-.01em; margin:0 0 8px}
+h3{font-size:16px; margin:36px 0 6px}
+p{margin:0 0 16px}
+.sub{color:var(--mid); margin-bottom:28px}
+pre{
+  margin:12px 0 22px; padding:16px 18px; background:var(--code);
+  border:1px solid var(--line); overflow-x:auto;
+  font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+code{font:.92em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+p code,li code,td code{background:var(--code); padding:1px 5px; border:1px solid var(--line)}
+pre code{background:none; border:0; padding:0; font-size:inherit}
+.k{font-weight:700}
+.c{color:var(--dim); font-style:italic}
+.s{color:var(--mid)}
+.o{color:var(--dim)}
+.cols{display:grid; grid-template-columns:1fr 1fr; gap:32px}
+.feat{border-top:1px solid var(--fg); padding-top:12px}
+.feat h3{margin:0 0 4px}
+.feat p{color:var(--mid); font-size:15px; margin:0}
+table{width:100%; border-collapse:collapse; font-size:15px; margin:12px 0 0}
+th,td{text-align:left; padding:9px 12px 9px 0; border-bottom:1px solid var(--line); vertical-align:top}
+th{font-weight:600; color:var(--mid); font-size:13px; text-transform:uppercase; letter-spacing:.06em}
+td:first-child{white-space:nowrap}
+.steps{counter-reset:s; list-style:none; padding:0; margin:0}
+.steps li{counter-increment:s; position:relative; padding-left:40px; margin-bottom:22px}
+.steps li::before{
+  content:counter(s); position:absolute; left:0; top:0; width:26px; height:26px;
+  border:1px solid var(--fg); text-align:center; line-height:24px; font-size:13px;
+}
+.err{border-left:2px solid var(--fg)}
+footer{border-top:1px solid var(--line); padding:32px 0 56px; color:var(--dim); font-size:14px}
+footer a{color:var(--mid)}
+@media (max-width:640px){
+  .cols{grid-template-columns:1fr; gap:20px}
+  nav ul{gap:14px}
+  .hero{padding:56px 0 40px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="name" href="#top">Iridium</a>
+      <ul>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#start">Guide</a></li>
+        <li><a href="#tour">Tour</a></li>
+        <li><a href="#tools">Tools</a></li>
+        <li><a href="https://github.com/corecommit/iridium">Source</a></li>
+        <li><button class="theme" id="theme" type="button">Theme</button></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+
+<div class="hero">
+  <h1>Lua's syntax.<br>Rust's guarantees.</h1>
+  <p class="lead">Iridium is a statically checked, memory-safe language a Lua programmer can read on day one. Ownership, borrowing, checked <code>nil</code> and exhaustiveness are all <b>inferred</b>. No <code>&amp;</code>, no lifetimes, no annotations.</p>
+  <div class="cta">
+    <a class="btn" href="#install">Install</a>
+    <a class="btn alt" href="#start">Read the guide</a>
+  </div>
+<pre><code><span class="c">-- Types and parameter modes are inferred.
+-- `deposit` changes `acct` in place, so `a` is still usable.</span>
+<span class="k">function</span> make_account(owner)
+    <span class="k">return</span> { owner = owner, balance = <span class="s">0</span> }
+<span class="k">end</span>
+
+<span class="k">function</span> deposit(acct, amount)
+    acct.balance = acct.balance + amount
+<span class="k">end</span>
+
+<span class="k">local</span> a = make_account(<span class="s">"Ada"</span>)
+deposit(a, <span class="s">50</span>)
+print(a.balance)                        <span class="c">-- 50</span></code></pre>
+</div>
+
+<section>
+  <div class="cols">
+    <div class="feat"><h3>Inferred ownership</h3><p>Values move by default. The compiler works out when something is borrowed, changed in place or moved. You write plain Lua.</p></div>
+    <div class="feat"><h3>Checked nil</h3><p>Indexing gives you a value that might be missing, and the compiler makes you handle it.</p></div>
+    <div class="feat"><h3>Errors you can read</h3><p>Compiler and runtime errors are rustc-style diagnostics with a code, a location and a fix hint.</p></div>
+    <div class="feat"><h3>Three ways to run</h3><p>A checked interpreter, a MIR interpreter, and a native compiler built on Cranelift.</p></div>
+  </div>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <p class="sub">The compiler is a single binary called <code>ir</code>.</p>
+
+  <h3>Arch Linux</h3>
+<pre><code>sudo pacman -U iridium-&lt;version&gt;-x86_64.pkg.tar.zst</code></pre>
+  <p>Or add the repository to <code>/etc/pacman.conf</code> and keep it updated with the rest of the system:</p>
+<pre><code>[iridium]
+SigLevel = Optional TrustAll
+Server = https://iridium-lang.github.io/arch/x86_64</code></pre>
+<pre><code>sudo pacman -Syu iridium</code></pre>
+
+  <h3>Windows and other Linux</h3>
+  <p>Download the archive or the setup program from the <a href="https://github.com/corecommit/iridium/releases">releases page</a>.</p>
+
+  <h3>From source</h3>
+<pre><code>git clone https://github.com/corecommit/iridium
+cd iridium
+cargo build --release -p ir-driver
+./target/release/ir --version</code></pre>
+  <p><code>gcc</code> is optional. Only <code>ir build</code> needs a C linker; <code>run</code>, <code>check</code>, <code>fmt</code> and <code>repl</code> work without it.</p>
+</section>
+
+<section id="start">
+  <h2>Guide</h2>
+  <p class="sub">From an empty file to a native executable.</p>
+
+  <ol class="steps">
+    <li>
+      <b>Write a program.</b> Save this as <code>hello.ir</code>.
+<pre><code>local name = <span class="s">"world"</span>
+print(<span class="s">"hello, "</span> .. name)</code></pre>
+    </li>
+    <li>
+      <b>Run it.</b> The program is type-checked first, then executed.
+<pre><code>ir run hello.ir</code></pre>
+    </li>
+    <li>
+      <b>Check without running.</b>
+<pre><code>ir check hello.ir</code></pre>
+    </li>
+    <li>
+      <b>Compile it.</b> This writes a native executable to the current directory.
+<pre><code>ir build hello.ir -o hello
+./hello</code></pre>
+    </li>
+    <li>
+      <b>Try the REPL.</b>
+<pre><code>ir repl</code></pre>
+    </li>
+  </ol>
+</section>
+
+<section id="tour">
+  <h2>Language tour</h2>
+  <p class="sub">Everything below runs as written. Comments start with <code>--</code>. Arrays and indexing are 1-based.</p>
+
+  <h3>Variables and control flow</h3>
+<pre><code><span class="k">local function</span> classify(n)
+    <span class="k">if</span> n &lt; <span class="s">0</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="s">"negative"</span>
+    <span class="k">elseif</span> n == <span class="s">0</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="s">"zero"</span>
+    <span class="k">else</span>
+        <span class="k">return</span> <span class="s">"positive"</span>
+    <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">local</span> i = <span class="s">1</span>
+<span class="k">while</span> i &lt;= <span class="s">5</span> <span class="k">do</span>
+    print(i, classify(i))
+    i += <span class="s">1</span>
+<span class="k">end</span>
+
+<span class="k">for</span> j = <span class="s">1</span>, <span class="s">10</span>, <span class="s">2</span> <span class="k">do</span>
+    <span class="k">if</span> j == <span class="s">5</span> <span class="k">then continue end</span>
+    print(j)                            <span class="c">-- 1 3 7 9</span>
+<span class="k">end</span></code></pre>
+
+  <h3>Tables and methods</h3>
+  <p>A table plus functions gives you the familiar Lua class pattern, now statically checked.</p>
+<pre><code><span class="k">local</span> Account = {}
+
+<span class="k">function</span> Account.new(owner)
+    <span class="k">return</span> { owner = owner, balance = <span class="s">0</span> }
+<span class="k">end</span>
+
+<span class="k">function</span> Account:deposit(amount)
+    self.balance = self.balance + amount
+<span class="k">end</span>
+
+<span class="k">function</span> Account:describe()
+    <span class="k">return</span> self.owner .. <span class="s">" has "</span> .. tostring(self.balance)
+<span class="k">end</span>
+
+<span class="k">local</span> a = Account.new(<span class="s">"Ada"</span>)
+a:deposit(<span class="s">50</span>)
+a:deposit(<span class="s">25</span>)
+print(a:describe())                     <span class="c">-- Ada has 75</span></code></pre>
+
+  <h3>Ownership</h3>
+  <p>Assigning a table moves it. If you want two, say so with <code>copy</code>.</p>
+<pre><code><span class="k">local</span> a = { <span class="s">1</span>, <span class="s">2</span>, <span class="s">3</span> }
+<span class="k">local</span> b = copy(a)                       <span class="c">-- explicit deep copy</span>
+b[<span class="s">1</span>] = <span class="s">99</span>
+print(a[<span class="s">1</span>], b[<span class="s">1</span>])                       <span class="c">-- 1 99</span></code></pre>
+  <p>Using a value after it has moved is a compile error, not a crash:</p>
+<pre class="err"><code><span class="k">local</span> a = { <span class="s">1</span>, <span class="s">2</span> }
+<span class="k">local</span> b = a
+print(a[<span class="s">1</span>])</code></pre>
+<pre><code>error[IR0382]: `a` was moved and can no longer be used
+  --&gt; use-after-move.ir:3:7
+   |
+ 2 | local b = a
+   |           - moved here (tables are not copied automatically)
+ 3 | print(a[1])
+   |       ^ `a` is used here after the move
+   |
+   = help: if you need both, copy it: `local b = copy(a)`</code></pre>
+
+  <h3>Nil safety</h3>
+  <p>Indexing yields a value that may be missing. Handle it, or the program does not compile.</p>
+<pre><code><span class="k">local</span> names = { <span class="s">"Ada"</span>, <span class="s">"Alan"</span> }
+
+<span class="k">local</span> first = names[<span class="s">3</span>]                  <span class="c">-- might be missing</span>
+print(first <span class="k">or</span> <span class="s">"nobody"</span>)                <span class="c">-- nobody</span>
+
+<span class="k">local</span> second = names[<span class="s">2</span>]
+<span class="k">if</span> second ~= <span class="k">nil then</span>
+    print(second)                       <span class="c">-- Alan</span>
+<span class="k">end</span></code></pre>
+
+  <h3>Standard library</h3>
+  <p>Three namespaces: <code>string</code>, <code>math</code> and <code>table</code>. Call them dotted, or as methods.</p>
+<pre><code>print(string.upper(<span class="s">"iridium"</span>))             <span class="c">-- IRIDIUM</span>
+print(string.format(<span class="s">"{} v{}"</span>, <span class="s">"iridium"</span>, <span class="s">1</span>))
+print(string.split(<span class="s">"a:b:c"</span>, <span class="s">":"</span>)[<span class="s">2</span>])        <span class="c">-- b</span>
+print(math.sqrt(<span class="s">144.0</span>))                    <span class="c">-- 12</span>
+print(math.max(<span class="s">1</span>, <span class="s">9</span>, <span class="s">4</span>))                   <span class="c">-- 9</span>
+
+<span class="c">-- Overflow is checked. This returns nil instead of wrapping.</span>
+<span class="k">local</span> maybe = math.checked_add(<span class="s">9223372036854775807</span>, <span class="s">1</span>)
+<span class="k">if</span> maybe == <span class="k">nil then</span> print(<span class="s">"overflow caught"</span>) <span class="k">end</span></code></pre>
+
+  <h3>Modules</h3>
+  <p>A file is a module. Top-level declarations that are not <code>local</code> are exported.</p>
+<pre><code><span class="c">-- util.ir</span>
+version = <span class="s">"1.0"</span>
+<span class="k">local</span> secret = <span class="s">"hidden"</span>
+
+<span class="k">function</span> greet(name)
+    <span class="k">return</span> <span class="s">"hello, "</span> .. name .. <span class="s">" (v"</span> .. version .. <span class="s">")"</span>
+<span class="k">end</span>
+
+<span class="c">-- main.ir</span>
+<span class="k">local</span> util = require(<span class="s">"./util"</span>)
+print(util.greet(<span class="s">"ada"</span>))</code></pre>
+
+  <h3>Panics</h3>
+  <p>Runtime failures are diagnostics too, and exit with code 101: <code>IR0601</code> arithmetic overflow, <code>IR0602</code> divide by zero, <code>IR0603</code> index out of range. Run <code>ir explain IR0601</code> for the long form.</p>
+</section>
+
+<section id="tools">
+  <h2>Tools</h2>
+  <p class="sub">Everything is a subcommand of <code>ir</code>.</p>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>ir run FILE.ir</code></td><td>Type-check, then run in the checked interpreter</td></tr>
+      <tr><td><code>ir build FILE.ir -o OUT</code></td><td>Compile to a native executable</td></tr>
+      <tr><td><code>ir check FILE.ir</code></td><td>Type-check only</td></tr>
+      <tr><td><code>ir fmt FILE.ir</code></td><td>Format in place</td></tr>
+      <tr><td><code>ir repl</code></td><td>Interactive REPL</td></tr>
+      <tr><td><code>ir explain CODE</code></td><td>Long explanation of a diagnostic code</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Editors</h3>
+  <p>VS Code and Zed extensions ship with the Arch package and live in the repository under <code>editors/</code>. They provide syntax highlighting and snippets; the VS Code extension adds completion and hover docs.</p>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    Iridium is MIT licensed.
+    <a href="https://github.com/corecommit/iridium">Source</a>,
+    <a href="https://github.com/corecommit/iridium/releases">releases</a>,
+    <a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">specification</a>.
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById("theme");
+  try{var t=localStorage.getItem("theme"); if(t) root.setAttribute("data-theme",t);}catch(e){}
+  btn.addEventListener("click",function(){
+    var dark=root.getAttribute("data-theme")==="dark" ||
+      (!root.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+    var next=dark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("theme",next);}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
