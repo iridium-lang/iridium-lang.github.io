@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Examples - Iridium</title>
+<meta name="description" content="Iridium: Lua's syntax, Rust's guarantees.">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">Iridium</a>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="guide.html">Guide</a></li><li><a href="language.html">Language</a></li><li><a href="examples.html" aria-current="page">Examples</a></li>
+        <li><a href="https://github.com/corecommit/iridium">Source</a></li>
+        <li><button class="theme" id="theme" type="button">Theme</button></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<h1 class="pg">Examples</h1>
+<p class="sub">Complete programs. Save each one to a file and run it with the command shown.</p>
+<section><h2>Hello, account</h2><p>No annotations. The compiler infers that <code>deposit</code> changes <code>acct</code> in place, so <code>a</code> stays usable.</p><pre><code><span class="k">function</span> make_account(owner)
+    <span class="k">return</span> { owner = owner, balance = <span class="s">0</span> }
+<span class="k">end</span>
+
+<span class="k">function</span> deposit(acct, amount)
+    acct.balance = acct.balance + amount
+<span class="k">end</span>
+
+<span class="k">local</span> a = make_account(<span class="s">&quot;Ada&quot;</span>)
+deposit(a, <span class="s">50</span>)
+print(a.balance)                        <span class="c">-- 50</span></code></pre><pre><code>ir run hello.ir</code></pre></section>
+<section><h2>Loops</h2><pre><code><span class="k">local</span> <span class="k">function</span> classify(n)
+    <span class="k">if</span> n &lt; <span class="s">0</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="s">&quot;negative&quot;</span>
+    <span class="k">elseif</span> n == <span class="s">0</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="s">&quot;zero&quot;</span>
+    <span class="k">elseif</span> n &lt; <span class="s">10</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="s">&quot;small&quot;</span>
+    <span class="k">else</span>
+        <span class="k">return</span> <span class="s">&quot;large&quot;</span>
+    <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">local</span> i = <span class="s">1</span>
+<span class="k">while</span> i &lt;= <span class="s">5</span> <span class="k">do</span>
+    print(i, classify(i))
+    i += <span class="s">1</span>
+<span class="k">end</span>
+
+<span class="k">for</span> j = <span class="s">1</span>, <span class="s">10</span>, <span class="s">2</span> <span class="k">do</span>
+    <span class="k">if</span> j == <span class="s">5</span> <span class="k">then</span> <span class="k">continue</span> <span class="k">end</span>
+    print(j)                            <span class="c">-- 1 3 7 9</span>
+<span class="k">end</span></code></pre><pre><code>ir run loops.ir</code></pre></section>
+<section><h2>Methods</h2><pre><code><span class="k">local</span> Account = {}
+
+<span class="k">function</span> Account.new(owner)
+    <span class="k">return</span> { owner = owner, balance = <span class="s">0</span> }
+<span class="k">end</span>
+
+<span class="k">function</span> Account:deposit(amount)
+    self.balance = self.balance + amount
+<span class="k">end</span>
+
+<span class="k">function</span> Account:describe()
+    <span class="k">return</span> self.owner .. <span class="s">&quot; has &quot;</span> .. tostring(self.balance)
+<span class="k">end</span>
+
+<span class="k">local</span> a = Account.new(<span class="s">&quot;Ada&quot;</span>)
+a:deposit(<span class="s">50</span>)
+a:deposit(<span class="s">25</span>)
+print(a:describe())                     <span class="c">-- Ada has 75</span></code></pre><pre><code>ir run class.ir</code></pre></section>
+<section><h2>Ownership</h2><p>Uncomment the two commented lines to see the move error.</p><pre><code><span class="k">local</span> a = { <span class="s">1</span>, <span class="s">2</span>, <span class="s">3</span> }
+
+<span class="k">local</span> b = copy(a)                       <span class="c">-- explicit deep copy</span>
+b[<span class="s">1</span>] = <span class="s">99</span>
+print(a[<span class="s">1</span>], b[<span class="s">1</span>])                       <span class="c">-- 1 99</span>
+
+<span class="c">-- local c = a                          -- would MOVE a: using a afterwards</span>
+<span class="c">-- print(a[1])                          -- is error IR0382 at compile time</span>
+print(<span class="s">&quot;a is still usable:&quot;</span>, #a)         <span class="c">-- 3</span></code></pre><pre><code>ir run ownership.ir</code></pre></section>
+<section><h2>Nil safety</h2><pre><code><span class="k">local</span> names = { <span class="s">&quot;Ada&quot;</span>, <span class="s">&quot;Alan&quot;</span> }
+
+<span class="k">local</span> first = names[<span class="s">3</span>]                  <span class="c">-- might be missing</span>
+print(first <span class="k">or</span> <span class="s">&quot;nobody&quot;</span>)                <span class="c">-- nobody</span>
+
+<span class="k">local</span> second = names[<span class="s">2</span>]
+<span class="k">if</span> second ~= <span class="k">nil</span> <span class="k">then</span>
+    print(second)                       <span class="c">-- Alan</span>
+<span class="k">end</span></code></pre><pre><code>ir run nil-safety.ir</code></pre></section>
+<section><h2>Build a native executable</h2><pre><code>ir build hello.ir -o hello
+./hello</code></pre></section>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Iridium is MIT licensed.</p>
+    <p><a href="https://github.com/corecommit/iridium">Source</a> <a href="https://github.com/corecommit/iridium/releases">Releases</a> <a href="https://github.com/corecommit/iridium/blob/main/docs/SPEC.md">Specification</a></p>
+  </div>
+</footer>
+</body>
+</html>
