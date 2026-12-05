@@ -4,7 +4,7 @@
 
 Iridium is a statically checked, memory-safe programming language that a Lua programmer can read on day one. Ownership, borrowing, checked `nil` and exhaustiveness are all **inferred**. There is no `&`, no lifetime syntax and no type annotation to write.
 
-This repository is the source of the Iridium website at <https://iridium-lang.github.io>. The compiler, standard library and specification live in [iridium/iridium](https://github.com/iridium/iridium).
+This repository is the source of the Iridium website at <https://iridium-lang.github.io>. The compiler, standard library and specification live in [iridium/iridium](https://github.com/iridium-lang/iridium).
 
 ## A first look
 
@@ -232,7 +232,7 @@ The website covers the language in depth:
 - **Ownership** and **Diagnostics**: the two ideas worth reading closely
 - **Cheat sheet**, **Examples**, **How it runs**, **Editors** and **FAQ**
 
-Compiler source, releases and the formal specification: <https://github.com/iridium/iridium>
+Compiler source, releases and the formal specification: <https://github.com/iridium-lang/iridium>
 
 ## License
 
